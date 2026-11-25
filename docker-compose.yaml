@@ -11,6 +11,7 @@ volumes:
   postgres-data-dir:
   postgres-sockets-dir:
   fpm-sockets-dir:
+  app-cache-dir:
 
 services:
   pki:
@@ -81,6 +82,7 @@ services:
       - fpm-sockets-dir:/run/php
       - mariadb-sockets-dir:/run/mysqld
       - postgres-sockets-dir:/var/run/postgresql
+      - app-cache-dir:/tmp/app-cache-dir
 
   mariadb:
     profiles:
