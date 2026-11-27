@@ -54,6 +54,16 @@ build: ## Build the container stack
 		PHP_VERSION=$$VERSION docker compose build php-fpm; \
 	done
 
+status: ## Check if Docker is running and which containers are running
+	$(BASH_LIB) if ! docker info > /dev/null 2>&1; then \
+		echo_error "Docker is not running"; \
+	elif [[ -z "$$(docker compose -f docker-compose.yaml ps --status running -q)" ]]; then \
+		echo_error "lamp-php-switch stack is not running"; \
+	else \
+		echo_info "lamp-php-switch stack is running these containers"; \
+		docker compose -f docker-compose.yaml ps --format "table {{.Service}}\t{{.State}}\t{{.Status}}\t{{.Ports}}"; \
+	fi
+
 up: ## Start the container stack
 	$(BASH_LIB) if [ "$(CHAINED)" != "1" ]; then \
 		echo_info "Starting lamp-php-switch with PHP $(PHP_VERSION)"; \
