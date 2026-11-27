@@ -59,11 +59,11 @@ up: ## Start the container stack
 		echo_info "Starting lamp-php-switch with PHP $(PHP_VERSION)"; \
 	fi
 
+	cp -n docker-compose.cache-volumes.yaml.dist docker-compose.cache-volumes.yaml || true;
 	docker compose $(DB_PROFILES) -f docker-compose.yaml -f docker-compose.cache-volumes.yaml up -d --remove-orphans
 
 down: ## Stop the container stack
 	$(BASH_LIB) echo_info "Stopping lamp-php-switch with PHP $(PHP_VERSION)";
-	cp -n docker-compose.cache-volumes.yaml.dist docker-compose.cache-volumes.yaml || true;
 	docker compose --profile '*' -f docker-compose.yaml -f docker-compose.cache-volumes.yaml down
 
 logs: ## Tail logs
