@@ -59,11 +59,12 @@ up: ## Start the container stack
 		echo_info "Starting lamp-php-switch with PHP $(PHP_VERSION)"; \
 	fi
 
-	docker compose $(DB_PROFILES) up -d --remove-orphans
+	docker compose $(DB_PROFILES) -f docker-compose.yaml -f docker-compose.cache-volumes.yaml up -d --remove-orphans
 
 down: ## Stop the container stack
 	$(BASH_LIB) echo_info "Stopping lamp-php-switch with PHP $(PHP_VERSION)";
-	docker compose --profile '*' down
+	cp -n docker-compose.cache-volumes.yaml.dist docker-compose.cache-volumes.yaml || true;
+	docker compose --profile '*' -f docker-compose.yaml -f docker-compose.cache-volumes.yaml down
 
 logs: ## Tail logs
 	docker compose logs -f
@@ -112,7 +113,7 @@ update-composer: ## Update Composer in PHP-FPM images
 generate-ca-cert: ## Restart the container and generate a Root-CA certificate at boot time
 	$(BASH_LIB) echo_info "Generate a Root-CA certificate";
 	$(MAKE) down && \
-	RENEW_SSL_CA=1 docker compose up -d
+	RENEW_SSL_CA=1 docker compose $(DB_PROFILES) -f docker-compose.yaml -f docker-compose.cache-volumes.yaml up -d
 
 backup-mariadb: ## Not implemented
 	$(BASH_LIB) echo_error "Next target to be added"; \
