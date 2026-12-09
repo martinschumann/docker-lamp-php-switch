@@ -12,4 +12,3 @@ if (preg_match('|^/srv/apache2/vhosts/([^/]+)|', $script, $matches)) {
         $_SERVER['APP_CACHE_DIR'] = $cacheDir;
     }
 }
-
