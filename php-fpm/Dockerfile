@@ -62,7 +62,8 @@ RUN ln -sf /dev/stderr /srv/php-fpm/log/php${PHP_VERSION}-fpm.log
 
 # Bootstrap the environment
 COPY ./php-fpm/scripts/php-bootstrap-env.php /docker/bin/php-bootstrap-env.php
-RUN echo 'auto_prepend_file = "/docker/bin/php-bootstrap-env.php"' > /etc/php/8.5/fpm/conf.d/99-auto-prepend-file.ini && \
+RUN mkdir -p /etc/php/8.5/fpm/conf.d /etc/php/8.5/cli/conf.d && \
+    echo 'auto_prepend_file = "/docker/bin/php-bootstrap-env.php"' > /etc/php/8.5/fpm/conf.d/99-auto-prepend-file.ini && \
     ln -s /etc/php/8.5/fpm/conf.d/99-auto-prepend-file.ini /etc/php/8.5/cli/conf.d/99-auto-prepend-file.ini
 
 # Install Access Control Lists
