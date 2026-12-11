@@ -11,11 +11,8 @@ volumes:
   postgres-data-dir:
   postgres-sockets-dir:
   fpm-sockets-dir:
-<<<<<<< HEAD
   redis-data-dir:
-=======
   app-cache-dir:
->>>>>>> dev-vhosts-cache
 
 services:
   pki:
