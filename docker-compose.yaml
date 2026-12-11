@@ -11,6 +11,8 @@ volumes:
   postgres-data-dir:
   postgres-sockets-dir:
   fpm-sockets-dir:
+  redis-data-dir:
+  app-cache-dir:
 
 services:
   pki:
@@ -81,6 +83,7 @@ services:
       - fpm-sockets-dir:/run/php
       - mariadb-sockets-dir:/run/mysqld
       - postgres-sockets-dir:/var/run/postgresql
+      - app-cache-dir:/tmp/app-cache-dir
 
   mariadb:
     profiles:
@@ -127,3 +130,17 @@ services:
       - postgres-data-dir:/var/lib/postgresql
       - postgres-sockets-dir:/var/run/postgresql
 
+  redis:
+    profiles:
+      - redis
+    image: martinschumann/docker-lamp-php-switch-redis:latest
+    build:
+      context: .
+      dockerfile: ./redis/Dockerfile
+    container_name: redis
+    hostname: redis
+    networks:
+      - internal-net
+    volumes:
+      # Named volumes
+      - redis-data-dir:/data

@@ -22,7 +22,8 @@ endif
 # Translate DB usage flags into profile arguments
 DB_PROFILES := \
     $(if $(filter 1,$(USE_MARIADB)),--profile mariadb) \
-    $(if $(filter 1,$(USE_POSTGRES)),--profile postgres)
+    $(if $(filter 1,$(USE_POSTGRES)),--profile postgres) \
+    $(if $(filter 1,$(USE_REDIS)),--profile redis)
 
 ROOT_CA_CERT = ./pki/ca/root-ca.lamp-php-switch.crt
 CA_WAIT_TIMEOUT ?= 30
@@ -54,16 +55,27 @@ build: ## Build the container stack
 		PHP_VERSION=$$VERSION docker compose build php-fpm; \
 	done
 
+status: ## Check if Docker is running and which containers are running
+	$(BASH_LIB) if ! docker info > /dev/null 2>&1; then \
+		echo_error "Docker is not running"; \
+	elif [[ -z "$$(docker compose -f docker-compose.yaml ps --status running -q)" ]]; then \
+		echo_error "lamp-php-switch stack is not running"; \
+	else \
+		echo_info "lamp-php-switch stack is running these containers"; \
+		docker compose -f docker-compose.yaml ps --format "table {{.Service}}\t{{.State}}\t{{.Status}}\t{{.Ports}}"; \
+	fi
+
 up: ## Start the container stack
 	$(BASH_LIB) if [ "$(CHAINED)" != "1" ]; then \
 		echo_info "Starting lamp-php-switch with PHP $(PHP_VERSION)"; \
 	fi
 
-	docker compose $(DB_PROFILES) up -d --remove-orphans
+	cp -n docker-compose.cache-volumes.yaml.dist docker-compose.cache-volumes.yaml || true;
+	docker compose $(DB_PROFILES) -f docker-compose.yaml -f docker-compose.cache-volumes.yaml up -d --remove-orphans
 
 down: ## Stop the container stack
 	$(BASH_LIB) echo_info "Stopping lamp-php-switch with PHP $(PHP_VERSION)";
-	docker compose --profile '*' down
+	docker compose --profile '*' -f docker-compose.yaml -f docker-compose.cache-volumes.yaml down
 
 logs: ## Tail logs
 	docker compose logs -f
@@ -112,7 +124,7 @@ update-composer: ## Update Composer in PHP-FPM images
 generate-ca-cert: ## Restart the container and generate a Root-CA certificate at boot time
 	$(BASH_LIB) echo_info "Generate a Root-CA certificate";
 	$(MAKE) down && \
-	RENEW_SSL_CA=1 docker compose up -d
+	RENEW_SSL_CA=1 docker compose $(DB_PROFILES) -f docker-compose.yaml -f docker-compose.cache-volumes.yaml up -d
 
 backup-mariadb: ## Not implemented
 	$(BASH_LIB) echo_error "Next target to be added"; \
