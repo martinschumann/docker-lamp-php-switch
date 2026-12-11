@@ -11,6 +11,7 @@ make
 socat
 ssh
 sudo
+telnet
 unzip
 vim
 wget
