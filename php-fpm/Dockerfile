@@ -60,6 +60,26 @@ RUN mkdir -p /srv/php-fpm/log && \
 
 RUN ln -sf /dev/stderr /srv/php-fpm/log/php${PHP_VERSION}-fpm.log
 
+# Bootstrap the environment
+COPY --chmod=755 ./php-fpm/scripts/php-bootstrap-env.php /docker/bin/php-bootstrap-env.php
+RUN mkdir -p /etc/php/${PHP_VERSION}/fpm/conf.d /etc/php/${PHP_VERSION}/cli/conf.d && \
+    echo 'auto_prepend_file = "/docker/bin/php-bootstrap-env.php"' > /etc/php/${PHP_VERSION}/fpm/conf.d/99-auto-prepend-file.ini && \
+    ln -s /etc/php/${PHP_VERSION}/fpm/conf.d/99-auto-prepend-file.ini /etc/php/${PHP_VERSION}/cli/conf.d/99-auto-prepend-file.ini
+
+# Install Access Control Lists
+RUN set -euo pipefail && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends acl && \
+    rm -rf /var/lib/apt/lists/*
+
+# Prepare an app cache dir and add ubunto to group www-data
+RUN usermod -aG www-data ubuntu && \
+    mkdir -p /tmp/app-cache-dir && \
+    chown -R www-data:www-data /tmp/app-cache-dir && \
+    chmod 2775 /tmp/app-cache-dir && \
+    setfacl -R -m g:www-data:rwx /tmp/app-cache-dir && \
+    setfacl -R -d -m g:www-data:rwx /tmp/app-cache-dir
+
 # Utility lib
 COPY --chmod=755 ./lib/utils.sh /docker/lib/utils.sh
 

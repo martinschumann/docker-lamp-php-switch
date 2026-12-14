@@ -1,0 +1,18 @@
+# If a project software does not support pointing to a cache dir by using
+# the environment variable APP_CACHE_DIR, with this template a named volume can
+# be mounted on the default cache dir to enhance performance.
+# Permission have to be set by the four commands below.
+
+# volumes:
+#   project-app-cache-dir:
+
+# services:
+#   php-fpm:
+#     volumes:
+#       - project-app-cache-dir:/srv/apache2/vhosts/project/var/cache
+
+# Run inside the php-fpm container:
+# $ sudo chown ubuntu:www-data /srv/apache2/vhosts/project/var/cache
+# $ sudo chmod 2775 /srv/apache2/vhosts/project/var/cache
+# $ sudo setfacl -m g:www-data:rwx /srv/apache2/vhosts/project/var/cache
+# $ sudo setfacl -d -m g:www-data:rwx /srv/apache2/vhosts/project/var/cache
