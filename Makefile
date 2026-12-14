@@ -24,6 +24,7 @@ DB_PROFILES := \
     $(if $(filter 1,$(USE_MARIADB)),--profile mariadb) \
     $(if $(filter 1,$(USE_POSTGRES)),--profile postgres) \
     $(if $(filter 1,$(USE_REDIS)),--profile redis)
+COMPOSE_FILES := -f docker-compose.yaml $(if $(wildcard docker-compose.cache-volumes.yaml),-f docker-compose.cache-volumes.yaml)
 
 ROOT_CA_CERT = ./pki/ca/root-ca.lamp-php-switch.crt
 CA_WAIT_TIMEOUT ?= 30
@@ -71,11 +72,11 @@ up: ## Start the container stack
 	fi
 
 	cp -n docker-compose.cache-volumes.yaml.dist docker-compose.cache-volumes.yaml || true;
-	docker compose $(DB_PROFILES) -f docker-compose.yaml -f docker-compose.cache-volumes.yaml up -d --remove-orphans
+	docker compose $(DB_PROFILES) $(COMPOSE_FILES) up -d --remove-orphans
 
 down: ## Stop the container stack
 	$(BASH_LIB) echo_info "Stopping lamp-php-switch with PHP $(PHP_VERSION)";
-	docker compose --profile '*' -f docker-compose.yaml -f docker-compose.cache-volumes.yaml down
+	docker compose --profile '*' $(COMPOSE_FILES) down
 
 logs: ## Tail logs
 	docker compose logs -f
@@ -124,7 +125,7 @@ update-composer: ## Update Composer in PHP-FPM images
 generate-ca-cert: ## Restart the container and generate a Root-CA certificate at boot time
 	$(BASH_LIB) echo_info "Generate a Root-CA certificate";
 	$(MAKE) down && \
-	RENEW_SSL_CA=1 docker compose $(DB_PROFILES) -f docker-compose.yaml -f docker-compose.cache-volumes.yaml up -d
+	RENEW_SSL_CA=1 docker compose $(DB_PROFILES) $(COMPOSE_FILES) up -d
 
 backup-mariadb: ## Not implemented
 	$(BASH_LIB) echo_error "Next target to be added"; \
